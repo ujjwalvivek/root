@@ -24,7 +24,16 @@ export const links = [
     pin: true,
     license: { repo: "portfolio", spdx: "MIT" },
     release: "portfolio",
-    badges: [{ kind: "stars", repo: "portfolio" }],
+    badges: [
+      {
+        kind: "custom",
+        logo: "docs",
+        left: "devlog",
+        right: "v4",
+        href: "https://ujjwalvivek.com/blog/log_0011_portfolio_v4/",
+      },
+      { kind: "stars", repo: "portfolio" },
+    ],
   },
   {
     title: "design.ujjwalvivek.com",
