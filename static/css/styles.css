@@ -880,6 +880,13 @@ body.bg-ready::before {
     background: #0a0a0a;
 }
 
+.foot-mark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+
 .foot-strip.is-over {
     cursor: pointer;
 }

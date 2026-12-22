@@ -142,20 +142,28 @@ export async function startCursor() {
     { passive: true },
   );
 
+  function lockTo(target) {
+    if (target === lock) return;
+    lock = target;
+    root.classList.toggle("is-lock", !!lock);
+    setLabel(lock ? "LOCK" : `${pad(mouse.x)}:${pad(mouse.y)}`);
+    kick();
+  }
+
   document.addEventListener(
     "pointerover",
     (e) => {
       if (e.pointerType !== "mouse") return;
       root.classList.toggle("is-text", !!e.target.closest?.(TEXTY));
-      const target = e.target.closest?.(LOCKABLE) || null;
-      if (target === lock) return;
-      lock = target;
-      root.classList.toggle("is-lock", !!lock);
-      setLabel(lock ? "LOCK" : `${pad(mouse.x)}:${pad(mouse.y)}`);
-      kick();
+      lockTo(e.target.closest?.(LOCKABLE) || null);
     },
     { passive: true },
   );
+  // Things that are not elements, like the footer's characters: sent every frame, since they move.
+  addEventListener("cursor-lock", (e) => {
+    lockTo(e.detail);
+    if (lock) kick();
+  });
 
   document.addEventListener(
     "pointerdown",

@@ -80,15 +80,45 @@ export async function mountFooter(host) {
     const r = canvas.getBoundingClientRect();
     return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H];
   };
+  // An empty box kept over the pointed character, for the page's cursor to lock onto (cursor.js).
+  const mark = document.createElement("div");
+  mark.className = "foot-mark";
+  host.append(mark);
+  const lockOn = (target) => dispatchEvent(new CustomEvent("cursor-lock", { detail: target }));
+  let mouse = null; // the last mouse event over the strip; characters move, so it is looked at again every frame
+  let raf = 0;
+  let locked = false;
+  const track = () => {
+    raf = 0;
+    if (!mouse) return;
+    const p = at(mouse);
+    const id = mod.curtain_hit(...p);
+    const box = id ? mod.curtain_box(id) : [];
+    mod.curtain_pointer(...p);
+    host.classList.toggle("is-over", !!id);
+    if (box.length) {
+      const k = canvas.getBoundingClientRect().width / W;
+      const left = canvas.getBoundingClientRect().left - host.getBoundingClientRect().left - host.clientLeft;
+      mark.style.width = `${box[2] * k}px`;
+      mark.style.height = `${box[3] * k}px`;
+      mark.style.transform = `translate(${left + box[0] * k}px, ${box[1] * k}px)`;
+      lockOn(mark);
+    } else if (locked) lockOn(null);
+    locked = !!box.length;
+    raf = requestAnimationFrame(track);
+  };
   const leave = () => {
+    mouse = null;
+    if (locked) lockOn(null);
+    locked = false;
     mod.curtain_pointer(-1, -1);
     host.classList.remove("is-over");
   };
   let named = "";
   host.addEventListener("pointermove", (e) => {
-    const p = at(e);
-    mod.curtain_pointer(...p);
-    host.classList.toggle("is-over", !!mod.curtain_hit(...p));
+    if (e.pointerType !== "mouse") return;
+    mouse = e;
+    if (!raf) track();
   });
   host.addEventListener("pointerleave", (e) => {
     if (e.pointerType === "mouse") leave();
