@@ -1,5 +1,6 @@
 target/
 public/
 static/game/
+static/footer/
 tools/substrate/
 media/*.mp4

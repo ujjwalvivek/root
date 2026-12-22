@@ -23,6 +23,8 @@ Drawn from the echopoint data, so it takes the page colours.
 ```sh
 cd game
 wasm-pack build --target web --out-name game --out-dir ../static/game
+cd ../footer
+wasm-pack build --target web --out-name footer --out-dir ../static/footer
 cd ..
 zola serve --interface [IP_ADDRESS] # 0.0.0.0 --port 1111
 ```

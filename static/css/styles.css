@@ -868,3 +868,55 @@ body.bg-ready::before {
         background-color: transparent;
     }
 }
+
+/* The strip at the foot (footer.js). The scene is 5:1; on a narrow screen it keeps its height and shows its middle. */
+.foot-strip {
+    position: relative;
+    aspect-ratio: 5;
+    margin-top: 12px;
+    overflow: hidden;
+    box-sizing: content-box; /* the 5:1 is the picture's, without the border */
+    border: 2px dashed rgba(var(--accent-rgb), 0.35);
+    background: #0a0a0a;
+}
+
+.foot-strip.is-over {
+    cursor: pointer;
+}
+
+@media (max-width: 832px) {
+    .foot-strip {
+        aspect-ratio: auto;
+        height: 160px;
+    }
+}
+
+.foot-strip canvas {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    display: block;
+    width: auto !important;
+    height: 100% !important;
+    aspect-ratio: 5;
+    transform: translateX(-50%);
+    outline: none;
+    pointer-events: none; /* the engine would swallow taps and scrolling; the frame listens instead */
+    opacity: 0;
+    transition: opacity 0.8s ease-out;
+    image-rendering: pixelated;
+}
+
+.foot-strip.is-live canvas {
+    opacity: 1;
+}
+
+/* The engine ignores a canvas under 240 device pixels tall, so on a 1x screen it is laid out at twice the size and halved. */
+@media (max-resolution: 1.49dppx) {
+    .foot-strip canvas {
+        height: 200% !important;
+        transform: translateX(-50%) scale(0.5);
+        transform-origin: 50% 0;
+        image-rendering: auto;
+    }
+}

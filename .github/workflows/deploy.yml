@@ -25,6 +25,10 @@ jobs:
         working-directory: ./game
         run: wasm-pack build --target web --out-name game --out-dir ../static/game
 
+      - name: Build Footer Wasm
+        working-directory: ./footer
+        run: wasm-pack build --target web --out-name footer --out-dir ../static/footer
+
       - name: Install Zola
         uses: taiki-e/install-action@v2
         with:

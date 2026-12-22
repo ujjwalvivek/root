@@ -826,6 +826,24 @@ lazySection({
   styles: "/css/terminalmail.css",
   mount: (mod, host) => mod.mountTerminalMail(host),
 });
+// The strip at the foot, after the mail: loaded only when the page is scrolled near it.
+const foot = document.createElement("div");
+foot.className = "foot-strip";
+foot.setAttribute("aria-hidden", "true"); // decoration; the games page lists every game it links to
+dash.appendChild(foot);
+new IntersectionObserver(
+  (entries, observer) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    observer.disconnect();
+    import("./footer.js")
+      .then((mod) => mod.mountFooter(foot))
+      .catch((err) => {
+        console.warn("Footer scene unavailable:", err);
+        foot.remove();
+      });
+  },
+  { root: container, rootMargin: "500px 0px" },
+).observe(foot);
 // The custom cursor is only for devices with a real pointer, and it waits until the page is idle.
 if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
   const startCursor = () =>
@@ -953,7 +971,9 @@ initGame()
   .then((mod) => {
     followSky(mod);
     const canvases = document.querySelectorAll("canvas");
-    const gameCanvas = Array.from(canvases).find((c) => c.id !== "bg-canvas");
+    const gameCanvas = Array.from(canvases).find(
+      (c) => c.id !== "bg-canvas" && c.id !== "foot-canvas",
+    );
     if (gameCanvas) {
       gameCanvas.id = "game-canvas";
       const ci = document.querySelector(".canvas-inner");

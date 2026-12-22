@@ -16,7 +16,7 @@ const dusk = {
   background: "#040309",
 };
 // Mutated in place while the sky drifts; the engine re-reads it every frame.
-const palette = { ...warm };
+export const palette = { ...warm };
 let renderer = null;
 let violet = 0;
 
